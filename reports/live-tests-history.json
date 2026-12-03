@@ -1,5 +1,48 @@
 [
   {
+    "checkedAt": "2026-12-03T18:20:24.040Z",
+    "runUrl": "https://github.com/LucifersCircle/mana-extensions/actions/runs/47172291024",
+    "sha": "c9bd7aff8ed3c8fdd8b271be990c920a0db0d6b1",
+    "sources": {
+      "GenzToons": {
+        "status": "fail"
+      },
+      "GourmetScans": {
+        "status": "cloudflared"
+      },
+      "Hijala": {
+        "status": "pass"
+      },
+      "Kagane": {
+        "status": "fail"
+      },
+      "MangaStash": {
+        "status": "fail"
+      },
+      "MangaSushi": {
+        "status": "pass"
+      },
+      "MangaTaro": {
+        "status": "pass"
+      },
+      "ManhwaNex": {
+        "status": "pass"
+      },
+      "Marumaru": {
+        "status": "fail"
+      },
+      "QiScans": {
+        "status": "cloudflared"
+      },
+      "VortexScans": {
+        "status": "pass"
+      },
+      "VyManga": {
+        "status": "error"
+      }
+    }
+  },
+  {
     "checkedAt": "2026-12-02T16:16:39.831Z",
     "runUrl": "https://github.com/LucifersCircle/mana-extensions/actions/runs/46923779144",
     "sha": "25b1f1bbd82514c7fa29b0e1f94e480325f2e074",
@@ -952,49 +995,6 @@
     "sources": {
       "GenzToons": {
         "status": "pass"
-      },
-      "GourmetScans": {
-        "status": "cloudflared"
-      },
-      "Hijala": {
-        "status": "pass"
-      },
-      "Kagane": {
-        "status": "fail"
-      },
-      "MangaStash": {
-        "status": "fail"
-      },
-      "MangaSushi": {
-        "status": "pass"
-      },
-      "MangaTaro": {
-        "status": "pass"
-      },
-      "ManhwaNex": {
-        "status": "pass"
-      },
-      "Marumaru": {
-        "status": "fail"
-      },
-      "QiScans": {
-        "status": "cloudflared"
-      },
-      "VortexScans": {
-        "status": "pass"
-      },
-      "VyManga": {
-        "status": "error"
-      }
-    }
-  },
-  {
-    "checkedAt": "2026-11-23T10:55:44.523Z",
-    "runUrl": "https://github.com/LucifersCircle/mana-extensions/actions/runs/45160209505",
-    "sha": "816a8ab2c9355fa57ec714769629e1a7af5b6c8b",
-    "sources": {
-      "GenzToons": {
-        "status": "fail"
       },
       "GourmetScans": {
         "status": "cloudflared"
