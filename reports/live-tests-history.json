@@ -1,5 +1,48 @@
 [
   {
+    "checkedAt": "2026-12-05T19:24:07.359Z",
+    "runUrl": "https://github.com/LucifersCircle/mana-extensions/actions/runs/47559181618",
+    "sha": "4a1a4901b62745933641d4124f161b1eb7ad53bf",
+    "sources": {
+      "GenzToons": {
+        "status": "fail"
+      },
+      "GourmetScans": {
+        "status": "cloudflared"
+      },
+      "Hijala": {
+        "status": "pass"
+      },
+      "Kagane": {
+        "status": "fail"
+      },
+      "MangaStash": {
+        "status": "fail"
+      },
+      "MangaSushi": {
+        "status": "pass"
+      },
+      "MangaTaro": {
+        "status": "pass"
+      },
+      "ManhwaNex": {
+        "status": "pass"
+      },
+      "Marumaru": {
+        "status": "fail"
+      },
+      "QiScans": {
+        "status": "cloudflared"
+      },
+      "VortexScans": {
+        "status": "pass"
+      },
+      "VyManga": {
+        "status": "error"
+      }
+    }
+  },
+  {
     "checkedAt": "2026-12-05T10:54:48.826Z",
     "runUrl": "https://github.com/LucifersCircle/mana-extensions/actions/runs/47511584038",
     "sha": "dc8be6f61ce57ba32b513ad9d22afc6c58a57916",
@@ -973,49 +1016,6 @@
       },
       "ManhwaNex": {
         "status": "fail"
-      },
-      "Marumaru": {
-        "status": "fail"
-      },
-      "QiScans": {
-        "status": "cloudflared"
-      },
-      "VortexScans": {
-        "status": "pass"
-      },
-      "VyManga": {
-        "status": "error"
-      }
-    }
-  },
-  {
-    "checkedAt": "2026-11-25T13:11:25.226Z",
-    "runUrl": "https://github.com/LucifersCircle/mana-extensions/actions/runs/45620785546",
-    "sha": "34d284b077f7dc4df1136e68eaa1289bb5c5d623",
-    "sources": {
-      "GenzToons": {
-        "status": "fail"
-      },
-      "GourmetScans": {
-        "status": "cloudflared"
-      },
-      "Hijala": {
-        "status": "pass"
-      },
-      "Kagane": {
-        "status": "fail"
-      },
-      "MangaStash": {
-        "status": "fail"
-      },
-      "MangaSushi": {
-        "status": "pass"
-      },
-      "MangaTaro": {
-        "status": "pass"
-      },
-      "ManhwaNex": {
-        "status": "pass"
       },
       "Marumaru": {
         "status": "fail"
