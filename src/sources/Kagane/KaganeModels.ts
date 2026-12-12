@@ -4,7 +4,7 @@ import { Option,
     SortOption } from '@mana-app/types'
 
 export const DOMAIN = 'https://kagane.org'
-export const MIRRORS = ['kagane.org', 'kagane.cx', 'kagane.si', 'kagane.moe', 'kagane.net']
+export const MIRRORS = ['kagane.org', 'kagane.moe']
 let site = DOMAIN
 // Read at call time so a mirror change reaches every URL.
 export const origin = (): string => site
@@ -34,7 +34,7 @@ export const FORMATS = options(['Manga', 'Manhwa', 'Manhua', 'Comic', 'Other'])
 export const STATUSES: Option[] = [...options(['Ongoing', 'Completed', 'Hiatus']), { id: 'Abandoned', title: 'Cancelled' }]
 export const SOURCE_TYPES: Option[] = [{ id: 'Official', title: 'Official' }, { id: 'Unofficial', title: 'Fan translation' }, { id: 'Mixed', title: 'Mixed' }]
 export const DISTURBING_OPTIONS: Option[] = [{ id: 'any', title: 'Include' }, { id: 'exclude', title: 'Leave out' }]
-export const SETTING_KEYS = ['contentRatings', 'showSource', 'showEdition', 'cleanTitle', 'showSpoilers', 'dataSaver', 'uploadSource', 'languages', 'excludedGenres', 'excludedTags', 'chapterTitle', 'hideDisturbing', 'mirror']
+export const SETTING_KEYS = ['contentRatings', 'showSource', 'showEdition', 'cleanTitle', 'showSpoilers', 'dataSaver', 'uploadSource', 'languages', 'excludedGenres', 'excludedTags', 'chapterTitle', 'hideDisturbing', 'mirror', 'includedGenres', 'includedTags', 'includedSources', 'excludedSources', 'originalLanguages', 'translatedLanguages']
 export const UPLOADS: Option[] = [{ id: 'all', title: 'All uploads' }, { id: 'official', title: 'Official only' }, { id: 'scanlations', title: 'Scanlations only' }]
 export const LANGUAGES: Option[] = [['en', 'English'], ['ja', 'Japanese'], ['ko', 'Korean'], ['zh-Hans', 'Chinese (Simplified)'], ['zh-Hant', 'Chinese (Traditional)'], ['es', 'Spanish'], ['es-419', 'Spanish (Latin America)'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['pt', 'Portuguese'], ['pt-BR', 'Portuguese (Brazil)'], ['ru', 'Russian'], ['pl', 'Polish'], ['tr', 'Turkish'], ['ar', 'Arabic'], ['id', 'Indonesian'], ['th', 'Thai'], ['vi', 'Vietnamese'], ['hi', 'Hindi']].map(([id, title]) => ({ id: id ?? '', title: title ?? '' }))
 export const SORTS: SortOption[] = [
@@ -95,6 +95,7 @@ export type Challenge = { access_token: string, expires_at?: number | string, ex
 export type Settings = {
     contentRatings: Rating[], showSource: boolean, showEdition: boolean, cleanTitle: boolean, showSpoilers: boolean,
     dataSaver: boolean, uploadSource: string, languages: string[], excludedGenres: string[], excludedTags: string[],
+    includedGenres: string[], includedTags: string[], includedSources: string[], excludedSources: string[], originalLanguages: string[], translatedLanguages: string[],
     chapterTitle: string, hideDisturbing: boolean, mirror: string
 }
 export type Selection = { included: Option[], excluded: Option[] }

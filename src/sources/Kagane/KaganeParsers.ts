@@ -132,6 +132,7 @@ export function chartHighlight(entry: TrendingEntry, settings: Settings, sources
 }
 
 export function uploadAllowed(settings: Settings, sources: UploadSource[], sourceId?: string | null): boolean {
+    if (sourceId && settings.excludedSources.includes(sourceId)) return false
     if (settings.uploadSource === 'all') return true
     const source = sources.find((entry) => entry.source_id === sourceId)
     return !!source && (settings.uploadSource === 'official' ? source.source_type === 'Official' : source.source_type !== 'Official')
@@ -270,6 +271,8 @@ export function editionSection(rows: unknown[], currentId: string, settings: Set
         if (row.edition_info != null && (typeof row.edition_info !== 'string' || hasControls(row.edition_info))) return []
         const classification = row as Classification
         if (!classify(classification) || !allowed(classification, settings, undefined, host)) return []
+        if (settings.excludedSources.includes(sourceId) || (settings.includedSources.length && !settings.includedSources.includes(sourceId))) return []
+        if (settings.translatedLanguages.length && !settings.translatedLanguages.some(value => chapterLanguage(value) === language)) return []
         if (settings.uploadSource !== 'all' && (settings.uploadSource === 'official' ? source.source_type !== 'Official' : source.source_type === 'Official')) return []
         seen.add(id)
         return [relatedItem(id, displayTitle(row.title, settings, [{ source_id: sourceId, title: source.title, source_type: source.source_type as string }], sourceId, row.edition_info as string | null | undefined), cover, classification)]
