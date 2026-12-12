@@ -647,7 +647,7 @@ export function assertKaganeEditionMetadata({ content, rows, id, settings, allow
   assert.equal(sections.length, eligible.length ? 1 : 0, 'Empty or unexpected Other Editions section');
   if (!sections.length) return;
   const section = sections[0];
-  assert.equal(content.additionalInfo.at(-1), section, 'Other Editions must be the last native additional-info section');
+  assert.equal(content.additionalInfo[0], section, 'Other Editions must be the first native additional-info section');
   assert.equal(section.type, 2); assert.equal(section.hasMore, false, 'No unsafe context-free expansion');
   assert.equal(section.title, eligible.length > 10 ? 'Other Editions (first 10)' : 'Other Editions');
   assert.deepEqual(Array.from(section.items, item => item.id), Array.from(eligible.slice(0, 10), row => row.id.toLowerCase()), 'Edition identity/order/cap must match the same bulk response');

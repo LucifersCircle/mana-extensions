@@ -39,6 +39,7 @@ import {
     SourceInfo,
     SourcePreferenceProvider,
     UIButton,
+    UIExcludableMultiPickerSheet,
     UIListSection,
     UIMultiPicker,
     UIPicker,
@@ -88,10 +89,12 @@ import { allowed,
     similarSection,
     uploadAllowed,
     visibleDetailTags } from './KaganeParsers'
-import { hasHidden,
+import { browseDefaults,
+    hasHidden,
     hostRatingKey,
     includedTagGroups,
     matchesTagGroups,
+    matchesPreferences,
     needsTagTaxonomy,
     readNumericRanges,
     selectedOptions,
@@ -107,9 +110,14 @@ type SearchPage = { result: PagedSearchResult, next: number, seenIDs: string[] }
 
 export class Target implements ContentSource, PageLinkResolver, CoverRequestHandler, PageRequestHandler, SourcePreferenceProvider {
     readonly info: SourceInfo = {
-        id: 'Kagane', version: '0.0.1-alpha.21', name: 'Kagane',
+        id: 'Kagane', version: '0.0.1-alpha.22', name: 'Kagane',
         description: 'Kagane with current API support, grouped tags and global four-category content settings.',
         thumbnail: 'Kagane.png', rating: CatalogRating.MIXED, website: DOMAIN,
+        // Without these Mana only lists the source to readers who allow every language.
+        supportedLanguages: [
+            'en_US', 'ja_JP', 'ko_KR', 'zh-CN', 'zh-TW', 'es_ES', 'es_419', 'fr_FR', 'de_DE', 'it_IT',
+            'pt_PT', 'pt_BR', 'ru_RU', 'pl_PL', 'tr_TR', 'ar_SA', 'id_ID', 'th_TH', 'vi_VN', 'hi_IN'
+        ],
         badges: ['Manga', 'Manhwa', 'Manhua', 'Comic'],
         developers: [{ name: 'Lucifers Circle', github: 'https://github.com/LucifersCircle' }, { name: 'PoppingMango Sources', github: 'https://github.com/PoppingMangoSources' }]
     }
@@ -127,13 +135,19 @@ export class Target implements ContentSource, PageLinkResolver, CoverRequestHand
     private async settings(): Promise<Settings> {
         await this.preferenceWrite
         const values = await Promise.all(SETTING_KEYS.map((key) => ObjectStore.get(`Kagane.${key}`)))
-        const [contentRatings, showSource, showEdition, cleanTitle, showSpoilers, dataSaver, uploadSource, languages, excludedGenres, excludedTags, chapterTitle, hideDisturbing, mirror] = values
+        const [contentRatings, showSource, showEdition, cleanTitle, showSpoilers, dataSaver, uploadSource, languages, excludedGenres, excludedTags, chapterTitle, hideDisturbing, mirror, includedGenres, includedTags, includedSources, excludedSources, originalLanguages, translatedLanguages] = values
         const stringArray = (value: unknown, fallback: string[]): string[] => Array.isArray(value) && value.every((item) => typeof item === 'string') ? value : fallback
         const settings: Settings = {
             contentRatings: Array.isArray(contentRatings) ? RATINGS.filter((rating) => contentRatings.includes(rating)) : [...RATINGS], showSource: showSource === true, showEdition: showEdition === true,
             cleanTitle: cleanTitle === true, showSpoilers: showSpoilers === true, dataSaver: dataSaver === true,
             uploadSource: UPLOADS.some((option) => option.id === uploadSource) ? uploadSource as string : 'all',
             languages: stringArray(languages, ['en']), excludedGenres: stringArray(excludedGenres, []), excludedTags: stringArray(excludedTags, []),
+            includedGenres: stringArray(includedGenres, []),
+            includedTags: stringArray(includedTags, []),
+            includedSources: stringArray(includedSources, []),
+            excludedSources: stringArray(excludedSources, []),
+            originalLanguages: stringArray(originalLanguages, []),
+            translatedLanguages: stringArray(translatedLanguages, []),
             chapterTitle: ['optional', 'always', 'vol_chapter', 'original'].includes(chapterTitle as string) ? chapterTitle as string : 'always',
             hideDisturbing: hideDisturbing === true, mirror: setMirror(mirror)
         }
@@ -178,29 +192,48 @@ export class Target implements ContentSource, PageLinkResolver, CoverRequestHand
 
     async getPreferenceMenu(): Promise<Form> {
         const settings = await this.settings()
-        const [genres, tags, languages] = await Promise.all([this.api.genres().catch(() => []), this.api.tags().catch(() => []), this.languageOptions().catch(() => LANGUAGES)])
+        const [genres, tags, languages, sources] = await Promise.all([this.api.genres().catch(() => []), this.api.tags().catch(() => []), this.languageOptions().catch(() => LANGUAGES), this.api.sources().catch(() => [])])
+        const picker = (kind: 'Genres' | 'Tags' | 'Sources', title: string, choices: Option[], group = '') => {
+            const include = `included${kind}` as const
+            const exclude = `excluded${kind}` as const
+            const ids = new Set(choices.map(option => option.id))
+            return UIExcludableMultiPickerSheet({
+                id: exclude + group, title, options: choices,
+                value: { included: settings[include].filter(id => ids.has(id)), excluded: settings[exclude].filter(id => ids.has(id)) },
+                didChange: value => this.write(async () => {
+                    for (const [key, selection] of [[include, value.included], [exclude, value.excluded]] as const) {
+                        const saved = group ? await ObjectStore.get(`Kagane.${key}`) : []
+                        const other = Array.isArray(saved) ? saved.filter(id => !ids.has(id)) : []
+                        await ObjectStore.set(`Kagane.${key}`, [...other, ...selection])
+                    }
+                })
+            })
+        }
         return { sections: [
             UIListSection({ header: 'Content safety', footer: 'Native Mana rating policy controls visibility when supplied. All source categories are available by default; an explicitly saved source selection remains an additional filter. Selecting none hides all titles. Unclassified rating metadata uses a Suggestive compatibility fallback with a details note. Applied locally to browsing, searches, details, chapters and reading because API filters can be ignored. Other Editions cannot be shown while hidden genres or tags are active because provider edition metadata lacks them. Site labels are not a guarantee of image content.', children: [
                 UIMultiPicker({ id: 'contentRatings', title: 'Content categories to show', options: options(RATINGS), value: settings.contentRatings, didChange: (value) => this.save('contentRatings', value) }),
-                UIMultiPicker({ id: 'excludedGenres', title: 'Hidden genres', options: genres.map((genre) => ({ id: genre.id, title: genre.genre_name })), value: settings.excludedGenres, didChange: (value) => this.save('excludedGenres', value) }),
+                picker('Genres', 'Genres', genres.map(genre => ({ id: genre.id, title: genre.genre_name }))),
                 UIToggle({ id: 'hideDisturbing', title: 'Hide disturbing content', value: settings.hideDisturbing, didChange: (value) => this.save('hideDisturbing', value) })
             ] }),
             UIListSection({ header: 'Site', footer: 'All mirrors serve the same library; switch if one of them is unreachable.', children: [
                 UIPicker({ id: 'mirror', title: 'Preferred Mirror', options: options(MIRRORS), value: settings.mirror, didChange: (value) => this.save('mirror', value) })
             ] }),
-            UIListSection({ header: 'Catalog', footer: 'No languages selected means all languages. Upload filters and hidden tags apply globally. Kagane allows at most 50 hidden genres and 50 hidden tags, and a grouped tag can stand for several.', children: [
+            UIListSection({ header: 'Catalog', footer: 'No languages selected means all languages. Required genres, tags and source groups narrow browsing. Search selections override these defaults. Hidden groups, genres and tags always apply. Kagane allows at most 50 hidden genres and 50 hidden tags, and a grouped tag can stand for several.', children: [
                 UIPicker({ id: 'uploadSource', title: 'Uploads', options: UPLOADS, value: settings.uploadSource, didChange: (value) => this.save('uploadSource', value) }),
-                UIMultiPicker({ id: 'languages', title: 'Languages', options: languages, value: settings.languages, didChange: (value) => this.save('languages', value) })
+                picker('Sources', 'Source groups', sources.map(source => ({ id: source.source_id, title: source.title }))),
+                UIMultiPicker({ id: 'originalLanguages', title: 'Original language', options: LANGUAGES, value: settings.originalLanguages, didChange: value => this.save('originalLanguages', value) }),
+                UIMultiPicker({ id: 'translatedLanguages', title: 'Translated into', options: LANGUAGES, value: settings.translatedLanguages, didChange: value => this.save('translatedLanguages', value) }),
+                UIMultiPicker({ id: 'languages', title: 'Reading languages', options: languages, value: settings.languages, didChange: (value) => this.save('languages', value) })
             ] }),
-            ...groupTags(tags.map((tag) => ({ id: tag.id, title: tag.tag_name }))).map(({ group, options }) => UIListSection({ header: `Hidden tags: ${group.title}`, children: [
-                UIMultiPicker({ id: `excludedTags:${group.id}`, title: group.title, options, value: settings.excludedTags.filter((id) => options.some((option) => option.id === id)), didChange: async (value) => { const current = await this.settings(); await this.save('excludedTags', [...current.excludedTags.filter((id) => !options.some((option) => option.id === id)), ...value]) } })
+            ...groupTags(tags.map((tag) => ({ id: tag.id, title: tag.tag_name }))).map(({ group, options }) => UIListSection({ header: `Tags: ${group.title}`, children: [
+                picker('Tags', group.title, options, `:${group.id}`)
             ] })),
             UIListSection({ header: 'Titles and reader', children: [
                 ...([['showSource', 'Show upload source in titles'], ['showEdition', 'Show edition in titles'], ['cleanTitle', 'Clean trailing title labels'], ['showSpoilers', 'Show spoiler tags'], ['dataSaver', 'Data saver']] as const).map(([key, title]) => UIToggle({ id: key, title, value: settings[key], didChange: (value) => this.save(key, value) })),
                 UIPicker({ id: 'chapterTitle', title: 'Chapter titles', options: [{ id: 'always', title: 'Ch.X + Title' }, { id: 'vol_chapter', title: 'Vol.X Ch.Y + Title' }, { id: 'optional', title: 'Title only' }, { id: 'original', title: 'Original website title' }], value: settings.chapterTitle, didChange: (value) => this.save('chapterTitle', value) })
             ] }),
             UIListSection({ footer: 'Reset returns the content settings and hidden lists, or every setting, to their defaults.', children: [
-                UIButton({ id: 'resetContentFilters', title: 'Reset Content Filters', isDestructive: true, action: () => this.reset(['contentRatings', 'excludedGenres', 'excludedTags', 'hideDisturbing']) }),
+                UIButton({ id: 'resetContentFilters', title: 'Reset Content Filters', isDestructive: true, action: () => this.reset(['contentRatings', 'excludedGenres', 'excludedTags', 'hideDisturbing', 'languages', 'uploadSource', 'includedGenres', 'includedTags', 'includedSources', 'excludedSources', 'originalLanguages', 'translatedLanguages']) }),
                 UIButton({ id: 'resetAll', title: 'Reset All Settings', isDestructive: true, action: () => this.reset(SETTING_KEYS) })
             ] })
         ] }
@@ -284,9 +317,10 @@ export class Target implements ContentSource, PageLinkResolver, CoverRequestHand
             const explicitSourceRatings = selectedOptions(request.filters, 'content_rating')
             if (!ratings.length) return { results: [], isLastPage: true }
             if (section?.id === CHART) return page > 1 ? { results: [], isLastPage: true } : this.chart(settings, ratings, request.context)
-            const tags = needsTagTaxonomy(request.filters, settings.excludedTags) ? await this.api.tags() : []
+            const tags = needsTagTaxonomy(request.filters, [...settings.excludedTags, ...settings.includedTags]) ? await this.api.tags() : []
             // Validate the original tag inputs even when discovery keeps its own body.
             const filteredBody = searchBody(request, settings, tags)
+            const defaults = browseDefaults(settings, section ? undefined : request)
             const conceptualTags = includedTagGroups(request.filters, tags)
             const body = section ? searchBody({ ...request, query: undefined, filters: undefined }, settings, tags) : filteredBody
             if (!section) {
@@ -326,7 +360,7 @@ export class Target implements ContentSource, PageLinkResolver, CoverRequestHand
                             seenIDs.add(item.series_id)
                             if (seenIDs.size > 10000) throw new Error('Kagane pagination exceeded its bounded title limit; refresh')
                             if (!classify(item) && explicitSourceRatings.length) return false
-                            return matchesTagGroups(item.tags, conceptualTags, request.filters?.match_all_tags === true) && allowed(item, settings, ratings, request.context?.allowedContentRatings) && !!item.cover_image_id?.trim() && !hasHidden(item.genres, settings.excludedGenres) && !hasHidden(item.tags, settings.excludedTags) && !(body.is_disturbing === false && item.is_disturbing === true)
+                            return matchesPreferences(item, settings, defaults) && matchesTagGroups(item.tags, conceptualTags, request.filters?.match_all_tags === true) && allowed(item, settings, ratings, request.context?.allowedContentRatings) && !!item.cover_image_id?.trim() && !hasHidden(item.genres, settings.excludedGenres) && !hasHidden(item.tags, settings.excludedTags) && !(body.is_disturbing === false && item.is_disturbing === true)
                         })
                         if (visible.length || response.last) {
                             const sources = settings.showSource ? await this.api.sources() : []
@@ -351,7 +385,8 @@ export class Target implements ContentSource, PageLinkResolver, CoverRequestHand
             settings.showSource || settings.uploadSource !== 'all' ? this.api.sources() : Promise.resolve([])
         ])
         const languages = settings.languages.length > 5 ? new Set(settings.languages.map(chapterLanguage)) : undefined
-        const results = entries.filter(({ hidden_by_filter: hidden, series }) => !hidden && visibleRow(series, settings, ratings, sources, context) && (!languages || languages.has(chapterLanguage(series.translated_language))))
+        const defaults = browseDefaults(settings)
+        const results = entries.filter(({ hidden_by_filter: hidden, series }) => !hidden && matchesPreferences(series, settings, defaults) && visibleRow(series, settings, ratings, sources, context) && (!languages || languages.has(chapterLanguage(series.translated_language))))
         return { results: results.slice(0, 5).map((entry) => ({ ...chartHighlight(entry, settings, sources), context })), isLastPage: true }
     }
 
@@ -367,28 +402,44 @@ export class Target implements ContentSource, PageLinkResolver, CoverRequestHand
     async getContent(contentId: string, context?: SourceContext): Promise<Content> {
         assertRatingPolicy(context)
         return this.withSettings(async (settings) => {
-            const details = await this.requireAllowed(contentId, settings, context)
-            const tracker = strictUUID(details.tracker_id)
             // A migration only needs metadata.
             const migrating = context?.origin === SourceContextOrigin.MIGRATION
+            // More like this is the slowest request on the page and needs nothing from the details,
+            // so it starts alongside them instead of after the editions come back.
+            const similarRows = migrating ? undefined : this.similarRows(contentId, settings, context)
+            const details = await this.requireAllowed(contentId, settings, context)
+            const tracker = strictUUID(details.tracker_id)
             const [sources, rows, tags] = await Promise.all([
                 this.api.sources(),
                 tracker && !migrating && !settings.excludedGenres.length && !settings.excludedTags.length ? this.api.trackerSeries(tracker) : Promise.resolve([]),
                 visibleDetailTags(details, settings).length ? this.api.tags() : Promise.resolve([])
             ])
             const result = content(contentId, details, settings, sources, tags)
-            const editions = migrating ? undefined : editionSection(rows, contentId, settings, context?.allowedContentRatings) ?? await this.similar(contentId, settings, sources, context)
-            return editions ? { ...result, additionalInfo: [...(result.additionalInfo ?? []), editions] } : result
+            if (!similarRows) return result
+            const editions = editionSection(rows, contentId, settings, context?.allowedContentRatings)
+            const similar = this.similar(contentId, await similarRows, settings, sources, context)
+            return { ...result, additionalInfo: [
+                ...(editions ? [editions] : []),
+                ...(similar ? [similar] : []),
+                ...(result.additionalInfo ?? [])
+            ] }
         })
     }
 
-    private async similar(id: string, settings: Settings, sources: UploadSource[], context?: SourceContext): Promise<HighlightsSection | undefined> {
+    // Never rejects: it can be left unawaited when the title turns out to be excluded.
+    private similarRows(id: string, settings: Settings, context?: SourceContext): ReturnType<KaganeApi['similar']> {
+        const ratings = selectedRatings({ page: 1, context }, settings)
+        if (!ratings.length) return Promise.resolve([])
+        return this.api.similar(id, ratings, settings.languages, settings.uploadSource, settings.hideDisturbing).catch(() => [])
+    }
+
+    private similar(id: string, rows: Awaited<ReturnType<KaganeApi['similar']>>, settings: Settings, sources: UploadSource[], context?: SourceContext): HighlightsSection | undefined {
         const ratings = selectedRatings({ page: 1, context }, settings)
         if (!ratings.length) return undefined
-        const rows = await this.api.similar(id, ratings, settings.languages, settings.uploadSource, settings.hideDisturbing).catch(() => [])
         const seen = new Set([id])
+        const defaults = browseDefaults(settings)
         return similarSection(rows.filter((row) => {
-            if (seen.has(row.series_id) || row.hidden_by_filter || !visibleRow(row, settings, ratings, sources, context)) return false
+            if (seen.has(row.series_id) || row.hidden_by_filter || !matchesPreferences(row, settings, defaults) || !visibleRow(row, settings, ratings, sources, context)) return false
             seen.add(row.series_id)
             return true
         }), settings, sources)
@@ -404,11 +455,18 @@ export class Target implements ContentSource, PageLinkResolver, CoverRequestHand
 
     async getChapterData(contentId: string, chapterId: string): Promise<ChapterData> {
         return this.withSettings(async (settings) => {
-            await this.requireAllowed(contentId, settings)
             validId(chapterId)
-            const book = (await this.api.books(contentId)).find((entry) => entry.book_id === chapterId)
+            // Asked for together: a chapter opened from history would otherwise wait on the details
+            // and the whole chapter list before the reader is asked for its pages. Each is still
+            // checked first, and the reader's own failure waits for the checks, so an unavailable
+            // chapter still says so.
+            const reader = this.api.challenge(chapterId, settings.dataSaver).then((value) => ({ value }), (error: unknown) => ({ error }))
+            const [, books] = await Promise.all([this.requireAllowed(contentId, settings), this.api.books(contentId)])
+            const book = books.find((entry) => entry.book_id === chapterId)
             if (!book || !available(book)) throw new Error('Kagane chapter is unavailable or does not belong to this series')
-            const challenge = await this.api.challenge(chapterId, settings.dataSaver)
+            const answer = await reader
+            if ('error' in answer) throw answer.error
+            const challenge = answer.value
             if (Number.isSafeInteger(book.page_count) && (book.page_count ?? 0) > 0 && challenge.manifest?.pages?.length !== book.page_count) throw new Error('Kagane reader returned an incomplete chapter manifest')
             const pages = [...(challenge.manifest?.pages ?? [])].sort((left, right) => left.page_no - right.page_no).map((page) => ({ url: this.api.pageURL(challenge, chapterId, page, settings.dataSaver) }))
             // Retain page identity so an expired provider token can be renewed safely.
