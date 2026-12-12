@@ -25,7 +25,7 @@
       "path": "GenzToons",
       "environment": "source",
       "intents": 106957832,
-      "hash": "07cf0fa607cf0fa607cf0fa607cf0fa607cf0fa607cf0fa607cf0fa607cf0fa6"
+      "hash": "69c25d4069c25d4069c25d4069c25d4069c25d4069c25d4069c25d4069c25d40"
     },
     {
       "id": "GourmetScans",
@@ -50,7 +50,7 @@
       "path": "GourmetScans",
       "environment": "source",
       "intents": 106961928,
-      "hash": "2f94561f2f94561f2f94561f2f94561f2f94561f2f94561f2f94561f2f94561f"
+      "hash": "325ef7d4325ef7d4325ef7d4325ef7d4325ef7d4325ef7d4325ef7d4325ef7d4"
     },
     {
       "id": "Hijala",
@@ -78,16 +78,38 @@
       "path": "Hijala",
       "environment": "source",
       "intents": 106961929,
-      "hash": "1f5d539d1f5d539d1f5d539d1f5d539d1f5d539d1f5d539d1f5d539d1f5d539d"
+      "hash": "4295fa524295fa524295fa524295fa524295fa524295fa524295fa524295fa52"
     },
     {
       "id": "Kagane",
-      "version": "0.0.1-alpha.21",
+      "version": "0.0.1-alpha.22",
       "name": "Kagane",
       "description": "Kagane with current API support, grouped tags and global four-category content settings.",
       "thumbnail": "Kagane.png",
       "rating": 1,
       "website": "https://kagane.org",
+      "supportedLanguages": [
+        "en_US",
+        "ja_JP",
+        "ko_KR",
+        "zh-CN",
+        "zh-TW",
+        "es_ES",
+        "es_419",
+        "fr_FR",
+        "de_DE",
+        "it_IT",
+        "pt_PT",
+        "pt_BR",
+        "ru_RU",
+        "pl_PL",
+        "tr_TR",
+        "ar_SA",
+        "id_ID",
+        "th_TH",
+        "vi_VN",
+        "hi_IN"
+      ],
       "badges": [
         "Multi"
       ],
@@ -100,7 +122,7 @@
       "path": "Kagane",
       "environment": "source",
       "intents": 106961929,
-      "hash": "27c8968427c8968427c8968427c8968427c8968427c8968427c8968427c89684"
+      "hash": "28af346228af346228af346228af346228af346228af346228af346228af3462"
     },
     {
       "id": "MangaStash",
@@ -125,7 +147,7 @@
       "path": "MangaStash",
       "environment": "source",
       "intents": 106961929,
-      "hash": "5d741df55d741df55d741df55d741df55d741df55d741df55d741df55d741df5"
+      "hash": "409893e0409893e0409893e0409893e0409893e0409893e0409893e0409893e0"
     },
     {
       "id": "MangaSushi",
@@ -150,7 +172,7 @@
       "path": "MangaSushi",
       "environment": "source",
       "intents": 106961929,
-      "hash": "1b8c4eb11b8c4eb11b8c4eb11b8c4eb11b8c4eb11b8c4eb11b8c4eb11b8c4eb1"
+      "hash": "4667022846670228466702284667022846670228466702284667022846670228"
     },
     {
       "id": "MangaTaro",
@@ -175,7 +197,7 @@
       "path": "MangaTaro",
       "environment": "source",
       "intents": 106961928,
-      "hash": "475f8447475f8447475f8447475f8447475f8447475f8447475f8447475f8447"
+      "hash": "1a93c9721a93c9721a93c9721a93c9721a93c9721a93c9721a93c9721a93c972"
     },
     {
       "id": "ManhwaNex",
@@ -200,7 +222,7 @@
       "path": "ManhwaNex",
       "environment": "source",
       "intents": 106961929,
-      "hash": "5696448e5696448e5696448e5696448e5696448e5696448e5696448e5696448e"
+      "hash": "0b5d0bd20b5d0bd20b5d0bd20b5d0bd20b5d0bd20b5d0bd20b5d0bd20b5d0bd2"
     },
     {
       "id": "Marumaru",
@@ -225,7 +247,7 @@
       "path": "Marumaru",
       "environment": "source",
       "intents": 102761480,
-      "hash": "61b5533961b5533961b5533961b5533961b5533961b5533961b5533961b55339"
+      "hash": "003dfd7e003dfd7e003dfd7e003dfd7e003dfd7e003dfd7e003dfd7e003dfd7e"
     },
     {
       "id": "QiScans",
@@ -250,7 +272,7 @@
       "path": "QiScans",
       "environment": "source",
       "intents": 106961928,
-      "hash": "72c9b6e372c9b6e372c9b6e372c9b6e372c9b6e372c9b6e372c9b6e372c9b6e3"
+      "hash": "10d668bf10d668bf10d668bf10d668bf10d668bf10d668bf10d668bf10d668bf"
     },
     {
       "id": "VortexScans",
@@ -275,7 +297,7 @@
       "path": "VortexScans",
       "environment": "source",
       "intents": 106961928,
-      "hash": "4b50de374b50de374b50de374b50de374b50de374b50de374b50de374b50de37"
+      "hash": "52bbd3db52bbd3db52bbd3db52bbd3db52bbd3db52bbd3db52bbd3db52bbd3db"
     },
     {
       "id": "VyManga",
@@ -300,7 +322,7 @@
       "path": "VyManga",
       "environment": "source",
       "intents": 106961928,
-      "hash": "386adb88386adb88386adb88386adb88386adb88386adb88386adb88386adb88"
+      "hash": "65a1d69065a1d69065a1d69065a1d69065a1d69065a1d69065a1d69065a1d690"
     }
   ]
 }
