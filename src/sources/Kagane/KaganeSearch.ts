@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { chapterLanguage } from './KaganeLanguage'
 import { ContentRating,
     JsonValue,
     Option,
@@ -140,11 +141,35 @@ export function selectedRatings(request: SearchRequest<Filters>, settings: Setti
     const selected = selectedOptions(request.filters, 'content_rating')
     return RATINGS.filter((rating) => settings.contentRatings.includes(rating) && (!selected.length || selected.includes(rating)) && ratingAllowed(manaRating({ content_rating: rating }), request.context))
 }
+// Explicit picks replace browse defaults. A title lookup still respects hidden items.
+export function browseDefaults(settings: Settings, request?: SearchRequest<Filters>) {
+    const filters = request?.filters
+    const browsing = !request?.query?.trim()
+    const languages = selectedOptions(filters, 'translated_language')
+    return {
+        genres: browsing && !selection(filters, 'genres').included.length ? settings.includedGenres : [],
+        tags: browsing && !filters?.tag_query && !Object.keys(filters ?? {}).some(key =>
+            (key === 'tags' || key.startsWith('tags:')) && selection(filters, key).included.length
+        ) ? settings.includedTags.map(tagIdsOf) : [],
+        sources: browsing && !selectedOptions(filters, 'source_id').length ? settings.includedSources : [],
+        translated: languages.length ? languages : settings.translatedLanguages
+    }
+}
+
+export function matchesPreferences(row: Series, settings: Settings, defaults: ReturnType<typeof browseDefaults>): boolean {
+    const source = row.source_id ?? ''
+    return !settings.excludedSources.includes(source) && (!defaults.sources.length || defaults.sources.includes(source))
+        && defaults.genres.every(id => row.genres?.includes(id))
+        && matchesTagGroups(row.tags, defaults.tags, true)
+        && (!defaults.translated.length || defaults.translated.some(code => chapterLanguage(code) === chapterLanguage(row.translated_language)))
+}
+
 export function searchBody(request: SearchRequest<Filters>, settings: Settings, tags: TagEntry[]): Record<string, JsonValue> {
+    const defaults = browseDefaults(settings, request)
     const ranges = readNumericRanges(request.filters)
     needsTagTaxonomy(request.filters, settings.excludedTags)
     const pooled = ['tags', ...TAG_GROUPS.map((group) => tagFilterId(group.id))].map((id) => selection(request.filters, id))
-    validateTagIds([...pooled.flatMap((pick) => [...pick.included, ...pick.excluded]), ...settings.excludedTags], tags)
+    validateTagIds([...pooled.flatMap((pick) => [...pick.included, ...pick.excluded]), ...settings.excludedTags, ...settings.includedTags], tags)
     const ratings = selectedRatings(request, settings)
     const body: Record<string, JsonValue> = {
         ...ranges,
@@ -171,20 +196,23 @@ export function searchBody(request: SearchRequest<Filters>, settings: Settings, 
     if (disturbing === 'exclude' || settings.hideDisturbing) body.is_disturbing = false
     const query = request.query?.trim()
     if (query) body.title = query
-    for (const id of ['format', 'upload_status', 'publication_status', 'source_id', 'original_language', 'translated_language']) {
+    if (defaults.sources.length) body.source_id = withinLimit(defaults.sources, 'sources')
+    if (settings.originalLanguages.length) body.original_language = settings.originalLanguages
+    if (defaults.translated.length) body.translated_language = defaults.translated
+    for (const id of ['format', 'upload_status', 'publication_status', 'source_id', 'original_language']) {
         const values = selectedOptions(request.filters, id)
         if (values.length) body[id] = id === 'source_id' ? withinLimit(values, 'sources') : values
     }
     const genres = selection(request.filters, 'genres')
-    const genreFilter = compound(genres.included, [...genres.excluded, ...settings.excludedGenres], request.filters?.match_all_genres === true, 'genres')
+    const genreFilter = compound([...genres.included, ...defaults.genres], [...genres.excluded, ...settings.excludedGenres], defaults.genres.length > 0 || request.filters?.match_all_genres === true, 'genres')
     if (genreFilter) body.genres = genreFilter
     const typed = resolveTypedTags(typeof request.filters?.tag_query === 'string' ? request.filters.tag_query : '', Object.fromEntries(tags.map((tag) => [tag.id, tag.tag_name])))
     // API cannot express (alias A OR alias B) AND a second conceptual tag.
     // Ask for the broad union in that case, then enforce groups on bulk rows locally.
     const tagFilter = compound(
-        [...pooled.flatMap((pick) => pick.included.flatMap(tagIdsOf)), ...typed.included],
+        [...pooled.flatMap((pick) => pick.included.flatMap(tagIdsOf)), ...typed.included, ...defaults.tags.flat()],
         [...pooled.flatMap((pick) => pick.excluded.flatMap(tagIdsOf)), ...typed.excluded, ...settings.excludedTags.flatMap(tagIdsOf)],
-        request.filters?.match_all_tags === true && includedTagGroups(request.filters, tags).every((group) => group.length === 1),
+        defaults.tags.length ? defaults.tags.every(group => group.length === 1) : request.filters?.match_all_tags === true && includedTagGroups(request.filters, tags).every((group) => group.length === 1),
         'tags'
     )
     if (tagFilter) body.tags = tagFilter
