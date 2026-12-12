@@ -45,7 +45,8 @@ import {
     UIPicker,
     UIToggle
 } from '@mana-app/types'
-import { KaganeApi } from './KaganeApi'
+import { fallbackUnlessCloudflare,
+    KaganeApi } from './KaganeApi'
 import { chapterLanguage } from './KaganeLanguage'
 import { Challenge,
     CHAPTER_PRESETS,
@@ -110,7 +111,7 @@ type SearchPage = { result: PagedSearchResult, next: number, seenIDs: string[] }
 
 export class Target implements ContentSource, PageLinkResolver, CoverRequestHandler, PageRequestHandler, SourcePreferenceProvider {
     readonly info: SourceInfo = {
-        id: 'Kagane', version: '0.0.1-alpha.22', name: 'Kagane',
+        id: 'Kagane', version: '0.0.1-alpha.23', name: 'Kagane',
         description: 'Kagane with current API support, grouped tags and global four-category content settings.',
         thumbnail: 'Kagane.png', rating: CatalogRating.MIXED, website: DOMAIN,
         // Without these Mana only lists the source to readers who allow every language.
@@ -192,7 +193,12 @@ export class Target implements ContentSource, PageLinkResolver, CoverRequestHand
 
     async getPreferenceMenu(): Promise<Form> {
         const settings = await this.settings()
-        const [genres, tags, languages, sources] = await Promise.all([this.api.genres().catch(() => []), this.api.tags().catch(() => []), this.languageOptions().catch(() => LANGUAGES), this.api.sources().catch(() => [])])
+        const [genres, tags, languages, sources] = await Promise.all([
+            this.api.genres().catch(error => fallbackUnlessCloudflare(error, [])),
+            this.api.tags().catch(error => fallbackUnlessCloudflare(error, [])),
+            this.languageOptions().catch(error => fallbackUnlessCloudflare(error, LANGUAGES)),
+            this.api.sources().catch(error => fallbackUnlessCloudflare(error, []))
+        ])
         const picker = (kind: 'Genres' | 'Tags' | 'Sources', title: string, choices: Option[], group = '') => {
             const include = `included${kind}` as const
             const exclude = `excluded${kind}` as const
@@ -407,6 +413,8 @@ export class Target implements ContentSource, PageLinkResolver, CoverRequestHand
             // More like this is the slowest request on the page and needs nothing from the details,
             // so it starts alongside them instead of after the editions come back.
             const similarRows = migrating ? undefined : this.similarRows(contentId, settings, context)
+            // A rejected detail check can end this call before recommendations are awaited.
+            similarRows?.catch(() => undefined)
             const details = await this.requireAllowed(contentId, settings, context)
             const tracker = strictUUID(details.tracker_id)
             const [sources, rows, tags] = await Promise.all([
@@ -426,11 +434,10 @@ export class Target implements ContentSource, PageLinkResolver, CoverRequestHand
         })
     }
 
-    // Never rejects: it can be left unawaited when the title turns out to be excluded.
     private similarRows(id: string, settings: Settings, context?: SourceContext): ReturnType<KaganeApi['similar']> {
         const ratings = selectedRatings({ page: 1, context }, settings)
         if (!ratings.length) return Promise.resolve([])
-        return this.api.similar(id, ratings, settings.languages, settings.uploadSource, settings.hideDisturbing).catch(() => [])
+        return this.api.similar(id, ratings, settings.languages, settings.uploadSource, settings.hideDisturbing).catch(error => fallbackUnlessCloudflare(error, []))
     }
 
     private similar(id: string, rows: Awaited<ReturnType<KaganeApi['similar']>>, settings: Settings, sources: UploadSource[], context?: SourceContext): HighlightsSection | undefined {
@@ -486,6 +493,8 @@ export class Target implements ContentSource, PageLinkResolver, CoverRequestHand
     async getSectionsForPage(link: PageLink): Promise<PageSection[]> {
         assertRatingPolicy(link.context)
         this.home(link)
+        await this.settings()
+        await this.api.checkHomepage()
         return SECTIONS.map(({ id, title, subtitle, style }) => ({ id, title, subtitle, style }))
     }
 

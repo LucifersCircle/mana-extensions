@@ -60,6 +60,20 @@ describe('Kagane SDK HTTP and image transport', () => {
         jest.restoreAllMocks()
     })
 
+    test('shares the homepage check, reuses success and retries after a challenge', async () => {
+        const api = new KaganeApi()
+        response = { status: 200, headers: { 'content-type': 'text/html' }, text: '<title>Just a moment...</title>' }
+        await expect(api.checkHomepage()).rejects.toBeInstanceOf(CloudflareError)
+        response.text = '<title>Kagane</title><div class="cf-turnstile"></div>'
+        await Promise.all([api.checkHomepage(), api.checkHomepage()])
+        await api.checkHomepage()
+        expect(sent).toHaveLength(2)
+        expect(sent[1]?.url).toBe(domain + '/')
+        response.headers['cf-mitigated'] = 'challenge'
+        await expect(api.series(series)).rejects.toBeInstanceOf(CloudflareError)
+        await expect(api.checkHomepage()).rejects.toBeInstanceOf(CloudflareError)
+    })
+
     const dispatch = async (client: HttpClient, image: ImageRequest): Promise<HttpResponse> => {
         const result = await client[imageDispatch](image)
         await result.text()

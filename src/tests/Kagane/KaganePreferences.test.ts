@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+import { CloudflareError } from '@mana-app/types'
 import { Target } from '../../sources/Kagane'
 import { KaganeApi } from '../../sources/Kagane/KaganeApi'
 import { MIRRORS,
     Settings } from '../../sources/Kagane/KaganeModels'
+import { editionSection } from '../../sources/Kagane/KaganeParsers'
 import { browseDefaults,
     matchesPreferences,
     searchBody } from '../../sources/Kagane/KaganeSearch'
@@ -82,4 +84,27 @@ test('Kagane starts recommendations alongside details and shows both rows before
     api.trackerSeries = async () => [{ ...row, id: other, source: { id, title: 'Group', source_type: 'Official' } }]
     const result = await target.getContent(id)
     expect(result.additionalInfo?.map(section => section.id)).toEqual(['other-editions', 'similar', 'staff'])
+})
+
+test('Other Editions keeps restrictions when tracker metadata is sparse', async () => {
+    const prefs = await fixture().settings()
+    const edition = { id: other, title: 'Example', cover_image_id: id, translated_language: 'en', content_rating: 'Safe' }
+    const section = (fields = {}, overrides = {}) => editionSection([{ ...edition, ...fields }], id, { ...prefs, ...overrides })
+    expect(section()?.title).toBe('Other Editions')
+    expect(section({ content_rating: undefined })).toBeUndefined()
+    expect(section({ content_rating: 'Pornographic' }, { contentRatings: ['Safe'] })).toBeUndefined()
+    expect(section({ source_id: id }, { excludedSources: [id] })).toBeUndefined()
+    expect(section({}, { excludedSources: [id] })).toBeUndefined()
+    expect(section({}, { excludedGenres: ['genre'] })).toBeUndefined()
+    expect(section({}, { hideDisturbing: true })).toBeUndefined()
+    expect(section({ is_disturbing: true }, { hideDisturbing: true })).toBeUndefined()
+    expect(section({ is_disturbing: false }, { hideDisturbing: true })).toBeDefined()
+})
+
+test('settings surface a genre challenge but tolerate an ordinary network error', async () => {
+    const { api, target } = fixture()
+    api.genres = async () => { throw new CloudflareError('https://kagane.org/') }
+    await expect(target.getPreferenceMenu()).rejects.toBeInstanceOf(CloudflareError)
+    api.genres = async () => { throw new Error('Offline') }
+    await expect(target.getPreferenceMenu()).resolves.toBeDefined()
 })
