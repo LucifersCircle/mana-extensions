@@ -139,17 +139,27 @@ export function parseVortexHome(html: string, ratingMetadataOnly = false): Vorte
         throw new Error('VortexScans homepage release configuration changed')
     }
     const pinned = pinnedPosts(property, ratingMetadataOnly)
-    // Ranking IDs are positions, never post IDs. Only same-response canonical
-    // monthly records may identify the website's first nine ranking cards.
-    const canonical = new Map(monthly.map((post) => [post.slug, post]))
+    // Ranking IDs are positions, never post IDs. When the upstream omits
+    // monthly records, reuse only unambiguous canonical cards in this response.
+    const canonical = new Map<string, VortexPost[]>()
+    for (const post of monthly.length ? monthly : [...featured, ...latest, ...today, ...pinned]) {
+        const matches = canonical.get(post.slug) ?? []
+        matches.push(post)
+        canonical.set(post.slug, matches)
+    }
     const seen = new Set<string>()
-    const popular = ranked.slice(0, 9).map((rank) => {
-        const post = canonical.get(rank.slug)
-        if (!post || rank.title !== post.postTitle || (!ratingMetadataOnly && rank.coverImage !== post.featuredImage) || seen.has(rank.slug)) {
-            throw new Error('VortexScans monthly ranking has conflicting canonical identity')
+    const popular = ranked.slice(0, 9).flatMap((rank) => {
+        const matches = canonical.get(rank.slug) ?? []
+        const post = matches[0]
+        const conflict = !post || seen.has(rank.slug) || matches.some((match) =>
+            match.id !== post.id || match.postTitle !== rank.title
+            || (!ratingMetadataOnly && match.featuredImage !== rank.coverImage))
+        if (conflict) {
+            if (monthly.length) throw new Error('VortexScans monthly ranking has conflicting canonical identity')
+            return []
         }
         seen.add(rank.slug)
-        return { ...post, ratingGenres: Array.isArray(rank.tags) ? rank.tags : undefined }
+        return [{ ...post, ratingGenres: Array.isArray(rank.tags) ? rank.tags : undefined }]
     })
     // Full genre objects may appear elsewhere in this same response. Join only
     // the complete canonical ID AND slug, never a title or a ranking position.

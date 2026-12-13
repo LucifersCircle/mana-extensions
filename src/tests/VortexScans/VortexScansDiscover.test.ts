@@ -1,10 +1,46 @@
 import {
     parseCollectionHighlights,
     parsePopularToday,
+    parseVortexHome,
     selectPublishedCollections
 } from '../../sources/VortexScans/VortexScansDiscover'
 
 describe('VortexScans discovery', () => {
+    test('recovers an empty monthly payload without inventing post identity', () => {
+        const cover = 'https://storage.vortexscans.org/upload/series/featured/test.png'
+        const card = (id: number, slug: string) => ({ id, slug, postTitle: slug, featuredImage: cover })
+        const first = card(121, 'first')
+        const second = card(245, 'second')
+        const ambiguous = card(518, 'ambiguous')
+        const wrongCover = card(872, 'wrong-cover')
+        const rank = (id: number, slug: string) => ({ id, slug, title: slug, coverImage: cover })
+        const page = (monthlyPosts: unknown[]) => `<script>$_TSR.router=($R=>$R[0]=${JSON.stringify({
+            combinedSliderPosts: [first, ambiguous, wrongCover],
+            latestMangaPosts: [second, card(519, 'ambiguous')],
+            todayPosts: { data: { posts: [first] } },
+            monthlyPosts,
+            hasPinnedSeriesSection: false,
+            latestReleaseFilters: ['latest', 'new'],
+            perPage: 36,
+            transformedTopSeries: [
+                rank(1, 'unmatched'),
+                { ...rank(2, 'second'), tags: [{ name: 'Gore' }] },
+                rank(3, 'ambiguous'),
+                rank(4, 'first'),
+                { ...rank(5, 'wrong-cover'), coverImage: cover + '?different' }
+            ]
+        })})([])</script>`
+
+        const home = parseVortexHome(page([]))
+        expect(home.popular.map((post) => post.id)).toEqual([245, 121])
+        expect(home.latest[0]?.ratingGenres).toContainEqual({ name: 'Gore' })
+        expect(home.featured.map((post) => post.id)).toEqual([121, 518, 872])
+        const ratingOnly = parseVortexHome(page([]), true)
+        expect(ratingOnly.popular.map((post) => post.id)).toEqual([245, 121, 872])
+        expect(ratingOnly.latest[0]?.ratingGenres).toContainEqual({ name: 'Gore' })
+        expect(() => parseVortexHome(page([first]))).toThrow('conflicting canonical identity')
+    })
+
     test('parses popular titles and resolves their serialized post IDs', () => {
         const html = `
             <script>window.data=[{id:42,slug:"the-series"}]</script>
