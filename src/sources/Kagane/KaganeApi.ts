@@ -35,7 +35,27 @@ const TAXONOMY_TTL = 24 * 60 * 60 * 1000
 const publicTaxonomy = new Map<string, CacheEntry>()
 const publicTaxonomyRequests = new Map<string, Promise<unknown>>()
 
+export function fallbackUnlessCloudflare<T>(error: unknown, fallback: T): T {
+    if (error instanceof CloudflareError) throw error
+    return fallback
+}
+
+async function isChallenge(response: HttpResponse): Promise<boolean> {
+    if (response.headers.get('cf-mitigated')?.toLowerCase() === 'challenge') return true
+    const type = response.headers.get('content-type')
+    if ((response.status === 403 || response.status === 503) && !type?.includes('application/json') && /cf-chl-|_cf_chl_opt|Just a moment|cf-browser-verification/i.test(await response.text())) return true
+    if (type && !/html/i.test(type)) return false
+    // Challenge pages can arrive as HTTP 200. An embedded Turnstile widget alone is normal.
+    const head = (await response.text()).slice(0, 8192)
+    return /<title>\s*Just a moment|cf-browser-verification|_cf_chl_opt\s*=|id=["']cf-chl-|challenge-error-(title|text)/i.test(head)
+        || /\.open\(\s*["']POST["']\s*,\s*["']\/_v["']\)/.test(head)
+        || (head.includes('pow_nonce') && head.includes('pow_hash'))
+}
+
 export class KaganeApi {
+    private readonly homepage = new HttpClient()
+    private passed?: { url: string, at: number }
+    private probe?: { url: string, promise: Promise<void> }
     private readonly client = new HttpClient().setRateLimit(3, 1000).setTimeoutMs(30_000)
         .addHeader('Accept', 'application/json').addHeader('Content-Type', 'application/json')
         .addRequestInterceptor((request) => ({ ...request, headers: request.headers.setAll({ Origin: origin(), Referer: `${origin()}/` }) }))
@@ -91,26 +111,44 @@ export class KaganeApi {
         return request
     }
 
-    private async response(url: string, body?: Record<string, JsonValue>, headers?: Record<string, string>): Promise<HttpResponse> {
-        let response: HttpResponse
+    // Mana can resolve a challenge while opening Discover, before it loads individual rows.
+    async checkHomepage(): Promise<void> {
+        const url = `${origin()}/`
+        if (this.passed?.url === url && Date.now() - this.passed.at < 600_000) return
+        if (this.probe?.url === url) return this.probe.promise
+        const promise = this.checked(url, () => this.homepage.get(url, { headers: { accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8' } }))
+            .then(response => {
+                if (response.status >= 200 && response.status < 400 && this.probe?.promise === promise) {
+                    this.passed = { url, at: Date.now() }
+                }
+            })
+            .catch(error => fallbackUnlessCloudflare(error, undefined))
+            .finally(() => { if (this.probe?.promise === promise) this.probe = undefined })
+        this.probe = { url, promise }
+        return promise
+    }
+
+    private async checked(home: string, send: () => Promise<HttpResponse>): Promise<HttpResponse> {
         try {
-            response = await this.client.request({ url, method: body === undefined ? HttpMethod.Get : HttpMethod.Post, ...(body === undefined ? {} : { body: Body.json(body) }) }, { headers })
+            const response = await send()
+            if (await isChallenge(response)) throw new CloudflareError(home)
+            return response
         } catch (error) {
-            // The SDK detects positive challenges before response interceptors.
-            if (error instanceof CloudflareError) {
-                this.token = ''
-                this.expiry = 0
-            }
-            throw error
-        }
-        const type = response.headers.get('content-type') ?? ''
-        const mitigated = response.headers.get('cf-mitigated') === 'challenge'
-        if (mitigated || ((response.status === 403 || response.status === 503) && !type.includes('application/json') && /cf-chl-|_cf_chl_opt|Just a moment|cf-browser-verification/i.test(await response.text()))) {
+            // The SDK can also throw before the response reaches this client.
+            if (!(error instanceof CloudflareError)) throw error
             this.token = ''
             this.expiry = 0
-            throw new CloudflareError(`${origin()}/`)
+            this.passed = undefined
+            this.probe = undefined
+            throw new CloudflareError(home)
         }
-        return response
+    }
+
+    private response(url: string, body?: Record<string, JsonValue>, headers?: Record<string, string>): Promise<HttpResponse> {
+        return this.checked(`${origin()}/`, () => this.client.request({
+            url, method: body === undefined ? HttpMethod.Get : HttpMethod.Post,
+            ...(body === undefined ? {} : { body: Body.json(body) })
+        }, { headers }))
     }
 
     private async parse<T>(response: HttpResponse): Promise<T> {

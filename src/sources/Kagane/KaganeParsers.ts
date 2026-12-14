@@ -80,7 +80,7 @@ export function preferredTitle(primary: string, language?: string | null, altern
     return (Array.isArray(alternates) ? alternates : []).find((entry) => entry && isEnglish(entry.label) && typeof entry.title === 'string' && entry.title.trim())?.title.trim() || primary.trim()
 }
 
-export function displayTitle(title: string, settings: Settings, sources: UploadSource[], sourceId?: string | null, edition?: string | null): string {
+export function displayTitle(title: string, settings: Settings, sources: Pick<UploadSource, 'source_id' | 'title'>[], sourceId?: string | null, edition?: string | null): string {
     let result = title.trim()
     if (settings.cleanTitle) result = result.replace(/(?:\([^()]*\)|\[[^[\]]*\])\s*$/, '').trim() || result
     if (settings.showEdition && edition?.trim()) result += ` (${edition.trim()})`
@@ -261,21 +261,26 @@ export function editionSection(rows: unknown[], currentId: string, settings: Set
     const items = rows.flatMap((raw) => {
         if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return []
         const row = raw as Record<string, unknown>
-        const id = strictUUID(row.id), cover = strictUUID(row.cover_image_id), sourceId = strictUUID(row.source_id)
-        const source = row.source && typeof row.source === 'object' && !Array.isArray(row.source) ? row.source as Record<string, unknown> : undefined
-        if (!id || !cover || !sourceId || seen.has(id) || typeof row.title !== 'string' || !row.title.trim() || hasControls(row.title)) return []
-        if (!source || source.id !== row.source_id || !strictUUID(source.id) || typeof source.title !== 'string' || !source.title.trim() || hasControls(source.title) || !['Official', 'Unofficial', 'Mixed'].includes(source.source_type as string)) return []
-        if (!['Manga', 'Manhwa', 'Manhua', 'Comic', 'Other'].includes(row.format as string) || typeof row.is_disturbing !== 'boolean' || (settings.hideDisturbing && row.is_disturbing)) return []
+        const id = strictUUID(row.id), cover = strictUUID(row.cover_image_id)
+        if (!id || !cover || seen.has(id) || typeof row.title !== 'string' || !row.title.trim() || hasControls(row.title)) return []
         const language = chapterLanguage(row.translated_language)
-        if (language === 'und' || chapterLanguage(row.title_language) === 'und' || (settings.languages.length && !settings.languages.some((value) => chapterLanguage(value) === language))) return []
-        if (row.edition_info != null && (typeof row.edition_info !== 'string' || hasControls(row.edition_info))) return []
+        if (language === 'und' || (settings.hideDisturbing && row.is_disturbing !== false)) return []
+        if (settings.languages.length && !settings.languages.some(value => chapterLanguage(value) === language)) return []
+        if (settings.translatedLanguages.length && !settings.translatedLanguages.some(value => chapterLanguage(value) === language)) return []
         const classification = row as Classification
         if (!classify(classification) || !allowed(classification, settings, undefined, host)) return []
-        if (settings.excludedSources.includes(sourceId) || (settings.includedSources.length && !settings.includedSources.includes(sourceId))) return []
-        if (settings.translatedLanguages.length && !settings.translatedLanguages.some(value => chapterLanguage(value) === language)) return []
-        if (settings.uploadSource !== 'all' && (settings.uploadSource === 'official' ? source.source_type !== 'Official' : source.source_type === 'Official')) return []
+
+        const source = row.source && typeof row.source === 'object' && !Array.isArray(row.source) ? row.source as Record<string, unknown> : undefined
+        const sourceId = strictUUID(row.source_id ?? source?.id)
+        if ((row.source_id != null && !sourceId) || (source?.id != null && (!sourceId || strictUUID(source.id) !== sourceId))) return []
+        if (settings.excludedSources.length && (!sourceId || settings.excludedSources.includes(sourceId))) return []
+        if (settings.includedSources.length && (!sourceId || !settings.includedSources.includes(sourceId))) return []
+        const type = source?.source_type
+        if (settings.uploadSource !== 'all' && (settings.uploadSource === 'official' ? type !== 'Official' : type !== 'Unofficial' && type !== 'Mixed')) return []
+        const sources = sourceId && typeof source?.title === 'string' && !hasControls(source.title) ? [{ source_id: sourceId, title: source.title }] : []
+        const edition = typeof row.edition_info === 'string' && !hasControls(row.edition_info) ? row.edition_info : undefined
         seen.add(id)
-        return [relatedItem(id, displayTitle(row.title, settings, [{ source_id: sourceId, title: source.title, source_type: source.source_type as string }], sourceId, row.edition_info as string | null | undefined), cover, classification)]
+        return [relatedItem(id, displayTitle(row.title, settings, sources, sourceId, edition), cover, classification)]
     })
     return items.length ? highlights.section({ id: 'other-editions', title: items.length > 10 ? 'Other Editions (first 10)' : 'Other Editions', hasMore: false, items: items.slice(0, 10) }) : undefined
 }

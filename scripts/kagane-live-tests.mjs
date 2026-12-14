@@ -634,14 +634,18 @@ export function assertKaganeEditionMetadata({ content, rows, id, settings, allow
   const seen = new Set([id.toLowerCase()]);
   const eligible = (settings.excludedGenres.length || settings.excludedTags.length ? [] : rows).filter(row => {
     const canonical = uuid(row?.id) ? row.id.toLowerCase() : undefined;
-    if (!canonical || seen.has(canonical) || !uuid(row.cover_image_id) || !uuid(row.source_id) || row.source?.id !== row.source_id || !['Official', 'Unofficial', 'Mixed'].includes(row.source?.source_type)) return false;
-    if (!text(row.title) || !text(row.source.title) || !language(row.translated_language) || !language(row.title_language) || typeof row.is_disturbing !== 'boolean' || !['Manga', 'Manhwa', 'Manhua', 'Comic', 'Other'].includes(row.format) || row.edition_info != null && (typeof row.edition_info !== 'string' || controls(row.edition_info))) return false;
+    if (!canonical || seen.has(canonical) || !uuid(row.cover_image_id) || !text(row.title) || !language(row.translated_language)) return false;
+    const group = row.source_id ?? row.source?.id;
+    if (group != null && !uuid(group) || row.source?.id != null && (!uuid(row.source.id) || row.source.id.toLowerCase() !== group.toLowerCase())) return false;
+    if (settings.excludedSources?.length && (!group || settings.excludedSources.includes(group.toLowerCase()))) return false;
+    if (settings.includedSources?.length && !settings.includedSources.includes(group?.toLowerCase())) return false;
     const legacy = typeof row.content_rating === 'string' ? allRatings.find(value => value.toLowerCase() === row.content_rating.trim().toLowerCase()) : undefined;
     const rating = row.is_pornographic === true || legacy === 'Pornographic' ? [true, 'Pornographic', 3] : row.age_rating === undefined && row.is_pornographic === undefined && legacy ? [undefined, legacy, ['Safe', 'Suggestive', 'Erotica'].indexOf(legacy)] : ratings[row.age_rating];
     if (!rating || rating[1] !== 'Pornographic' && (rating[0] !== row.is_pornographic || row.content_rating != null && legacy !== rating[1]) || !settings.contentRatings.includes(rating[1]) || allowedContentRatings && !allowedContentRatings.includes(rating[2])) return false;
-    if (settings.languages.length && !settings.languages.some(value => language(value) === language(row.translated_language))) return false;
-    if (settings.uploadSource !== 'all' && (settings.uploadSource === 'official' ? row.source.source_type !== 'Official' : row.source.source_type === 'Official')) return false;
-    if (settings.hideDisturbing && row.is_disturbing) return false;
+    if ([settings.languages, settings.translatedLanguages].some(list => list?.length && !list.some(value => language(value) === language(row.translated_language)))) return false;
+    const type = row.source?.source_type;
+    if (settings.uploadSource !== 'all' && (settings.uploadSource === 'official' ? type !== 'Official' : !['Mixed', 'Unofficial'].includes(type))) return false;
+    if (settings.hideDisturbing && row.is_disturbing !== false) return false;
     seen.add(canonical); return true;
   });
   assert.equal(sections.length, eligible.length ? 1 : 0, 'Empty or unexpected Other Editions section');
