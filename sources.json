@@ -25,7 +25,7 @@
       "path": "GenzToons",
       "environment": "source",
       "intents": 106957832,
-      "hash": "1adb05961adb05961adb05961adb05961adb05961adb05961adb05961adb0596"
+      "hash": "10ef489c10ef489c10ef489c10ef489c10ef489c10ef489c10ef489c10ef489c"
     },
     {
       "id": "GourmetScans",
@@ -50,7 +50,7 @@
       "path": "GourmetScans",
       "environment": "source",
       "intents": 106961928,
-      "hash": "523e6b9f523e6b9f523e6b9f523e6b9f523e6b9f523e6b9f523e6b9f523e6b9f"
+      "hash": "26741ccc26741ccc26741ccc26741ccc26741ccc26741ccc26741ccc26741ccc"
     },
     {
       "id": "Hijala",
@@ -78,11 +78,11 @@
       "path": "Hijala",
       "environment": "source",
       "intents": 106961929,
-      "hash": "4207690742076907420769074207690742076907420769074207690742076907"
+      "hash": "163d1a32163d1a32163d1a32163d1a32163d1a32163d1a32163d1a32163d1a32"
     },
     {
       "id": "Kagane",
-      "version": "0.0.1-alpha.22",
+      "version": "0.0.1-alpha.23",
       "name": "Kagane",
       "description": "Kagane with current API support, grouped tags and global four-category content settings.",
       "thumbnail": "Kagane.png",
@@ -122,7 +122,7 @@
       "path": "Kagane",
       "environment": "source",
       "intents": 106961929,
-      "hash": "52b3680c52b3680c52b3680c52b3680c52b3680c52b3680c52b3680c52b3680c"
+      "hash": "612f6497612f6497612f6497612f6497612f6497612f6497612f6497612f6497"
     },
     {
       "id": "MangaStash",
@@ -147,7 +147,7 @@
       "path": "MangaStash",
       "environment": "source",
       "intents": 106961929,
-      "hash": "3aca0cd13aca0cd13aca0cd13aca0cd13aca0cd13aca0cd13aca0cd13aca0cd1"
+      "hash": "6694548466945484669454846694548466945484669454846694548466945484"
     },
     {
       "id": "MangaSushi",
@@ -172,7 +172,7 @@
       "path": "MangaSushi",
       "environment": "source",
       "intents": 106961929,
-      "hash": "3e365d053e365d053e365d053e365d053e365d053e365d053e365d053e365d05"
+      "hash": "126c155d126c155d126c155d126c155d126c155d126c155d126c155d126c155d"
     },
     {
       "id": "MangaTaro",
@@ -197,7 +197,7 @@
       "path": "MangaTaro",
       "environment": "source",
       "intents": 106961928,
-      "hash": "6a0992b96a0992b96a0992b96a0992b96a0992b96a0992b96a0992b96a0992b9"
+      "hash": "3e3f4b6d3e3f4b6d3e3f4b6d3e3f4b6d3e3f4b6d3e3f4b6d3e3f4b6d3e3f4b6d"
     },
     {
       "id": "ManhwaNex",
@@ -222,7 +222,7 @@
       "path": "ManhwaNex",
       "environment": "source",
       "intents": 106961929,
-      "hash": "794052e4794052e4794052e4794052e4794052e4794052e4794052e4794052e4"
+      "hash": "4d760eba4d760eba4d760eba4d760eba4d760eba4d760eba4d760eba4d760eba"
     },
     {
       "id": "Marumaru",
@@ -247,7 +247,7 @@
       "path": "Marumaru",
       "environment": "source",
       "intents": 102761480,
-      "hash": "7ba09bbf7ba09bbf7ba09bbf7ba09bbf7ba09bbf7ba09bbf7ba09bbf7ba09bbf"
+      "hash": "58951a2958951a2958951a2958951a2958951a2958951a2958951a2958951a29"
     },
     {
       "id": "QiScans",
@@ -272,7 +272,7 @@
       "path": "QiScans",
       "environment": "source",
       "intents": 106961928,
-      "hash": "6a8c37d46a8c37d46a8c37d46a8c37d46a8c37d46a8c37d46a8c37d46a8c37d4"
+      "hash": "69a980b869a980b869a980b869a980b869a980b869a980b869a980b869a980b8"
     },
     {
       "id": "VortexScans",
@@ -297,7 +297,7 @@
       "path": "VortexScans",
       "environment": "source",
       "intents": 106961928,
-      "hash": "0a68a48b0a68a48b0a68a48b0a68a48b0a68a48b0a68a48b0a68a48b0a68a48b"
+      "hash": "2161a2872161a2872161a2872161a2872161a2872161a2872161a2872161a287"
     },
     {
       "id": "VyManga",
@@ -322,7 +322,7 @@
       "path": "VyManga",
       "environment": "source",
       "intents": 106961928,
-      "hash": "15c0ca4315c0ca4315c0ca4315c0ca4315c0ca4315c0ca4315c0ca4315c0ca43"
+      "hash": "418b11b4418b11b4418b11b4418b11b4418b11b4418b11b4418b11b4418b11b4"
     }
   ]
 }
