@@ -1,5 +1,48 @@
 [
   {
+    "checkedAt": "2026-12-18T02:51:21.414Z",
+    "runUrl": "https://github.com/LucifersCircle/mana-extensions/actions/runs/50212029255",
+    "sha": "503381059722f6947ff68629e89103d5469a713a",
+    "sources": {
+      "GenzToons": {
+        "status": "fail"
+      },
+      "GourmetScans": {
+        "status": "cloudflared"
+      },
+      "Hijala": {
+        "status": "fail"
+      },
+      "Kagane": {
+        "status": "fail"
+      },
+      "MangaStash": {
+        "status": "fail"
+      },
+      "MangaSushi": {
+        "status": "pass"
+      },
+      "MangaTaro": {
+        "status": "pass"
+      },
+      "ManhwaNex": {
+        "status": "fail"
+      },
+      "Marumaru": {
+        "status": "fail"
+      },
+      "QiScans": {
+        "status": "cloudflared"
+      },
+      "VortexScans": {
+        "status": "fail"
+      },
+      "VyManga": {
+        "status": "error"
+      }
+    }
+  },
+  {
     "checkedAt": "2026-12-17T23:44:38.373Z",
     "runUrl": "https://github.com/LucifersCircle/mana-extensions/actions/runs/50185248696",
     "sha": "25302273a32568788e4e794dcc94403592eaec22",
@@ -982,49 +1025,6 @@
       },
       "VortexScans": {
         "status": "fail"
-      },
-      "VyManga": {
-        "status": "error"
-      }
-    }
-  },
-  {
-    "checkedAt": "2026-12-06T18:00:19.730Z",
-    "runUrl": "https://github.com/LucifersCircle/mana-extensions/actions/runs/47682328125",
-    "sha": "c789cfb5d18ac489dc7560ca0be423449d32362e",
-    "sources": {
-      "GenzToons": {
-        "status": "fail"
-      },
-      "GourmetScans": {
-        "status": "cloudflared"
-      },
-      "Hijala": {
-        "status": "pass"
-      },
-      "Kagane": {
-        "status": "fail"
-      },
-      "MangaStash": {
-        "status": "fail"
-      },
-      "MangaSushi": {
-        "status": "pass"
-      },
-      "MangaTaro": {
-        "status": "pass"
-      },
-      "ManhwaNex": {
-        "status": "pass"
-      },
-      "Marumaru": {
-        "status": "fail"
-      },
-      "QiScans": {
-        "status": "cloudflared"
-      },
-      "VortexScans": {
-        "status": "pass"
       },
       "VyManga": {
         "status": "error"
