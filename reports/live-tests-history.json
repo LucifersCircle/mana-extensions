@@ -1,5 +1,48 @@
 [
   {
+    "checkedAt": "2026-12-20T02:03:34.388Z",
+    "runUrl": "https://github.com/LucifersCircle/mana-extensions/actions/runs/50567783451",
+    "sha": "68ec25015caf24f6d05bb5832b7b3d0d3b9b84a4",
+    "sources": {
+      "GenzToons": {
+        "status": "fail"
+      },
+      "GourmetScans": {
+        "status": "cloudflared"
+      },
+      "Hijala": {
+        "status": "fail"
+      },
+      "Kagane": {
+        "status": "fail"
+      },
+      "MangaStash": {
+        "status": "fail"
+      },
+      "MangaSushi": {
+        "status": "pass"
+      },
+      "MangaTaro": {
+        "status": "pass"
+      },
+      "ManhwaNex": {
+        "status": "fail"
+      },
+      "Marumaru": {
+        "status": "fail"
+      },
+      "QiScans": {
+        "status": "cloudflared"
+      },
+      "VortexScans": {
+        "status": "fail"
+      },
+      "VyManga": {
+        "status": "error"
+      }
+    }
+  },
+  {
     "checkedAt": "2026-12-19T23:14:53.574Z",
     "runUrl": "https://github.com/LucifersCircle/mana-extensions/actions/runs/50552028608",
     "sha": "138e8f2da71393d2367b2a36132562e33e033268",
@@ -949,49 +992,6 @@
     "checkedAt": "2026-12-12T10:37:44.616Z",
     "runUrl": "https://github.com/LucifersCircle/mana-extensions/actions/runs/48963943932",
     "sha": "d8e78613a76bdad79076d83d3030021771b91982",
-    "sources": {
-      "GenzToons": {
-        "status": "fail"
-      },
-      "GourmetScans": {
-        "status": "cloudflared"
-      },
-      "Hijala": {
-        "status": "pass"
-      },
-      "Kagane": {
-        "status": "fail"
-      },
-      "MangaStash": {
-        "status": "fail"
-      },
-      "MangaSushi": {
-        "status": "pass"
-      },
-      "MangaTaro": {
-        "status": "pass"
-      },
-      "ManhwaNex": {
-        "status": "pass"
-      },
-      "Marumaru": {
-        "status": "fail"
-      },
-      "QiScans": {
-        "status": "cloudflared"
-      },
-      "VortexScans": {
-        "status": "fail"
-      },
-      "VyManga": {
-        "status": "error"
-      }
-    }
-  },
-  {
-    "checkedAt": "2026-12-11T20:13:46.363Z",
-    "runUrl": "https://github.com/LucifersCircle/mana-extensions/actions/runs/48866161831",
-    "sha": "90e299a6e7c706f3b5f3057a86963c5d1ebe9ec7",
     "sources": {
       "GenzToons": {
         "status": "fail"
