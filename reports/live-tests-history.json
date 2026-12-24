@@ -1,5 +1,48 @@
 [
   {
+    "checkedAt": "2026-12-24T16:37:58.248Z",
+    "runUrl": "https://github.com/LucifersCircle/mana-extensions/actions/runs/51626246864",
+    "sha": "f4f99702f78e97860d782ffd4ea7f51756ded206",
+    "sources": {
+      "GenzToons": {
+        "status": "fail"
+      },
+      "GourmetScans": {
+        "status": "cloudflared"
+      },
+      "Hijala": {
+        "status": "fail"
+      },
+      "Kagane": {
+        "status": "fail"
+      },
+      "MangaStash": {
+        "status": "fail"
+      },
+      "MangaSushi": {
+        "status": "pass"
+      },
+      "MangaTaro": {
+        "status": "pass"
+      },
+      "ManhwaNex": {
+        "status": "fail"
+      },
+      "Marumaru": {
+        "status": "fail"
+      },
+      "QiScans": {
+        "status": "cloudflared"
+      },
+      "VortexScans": {
+        "status": "fail"
+      },
+      "VyManga": {
+        "status": "error"
+      }
+    }
+  },
+  {
     "checkedAt": "2026-12-24T08:59:53.912Z",
     "runUrl": "https://github.com/LucifersCircle/mana-extensions/actions/runs/51550593761",
     "sha": "714dbbbb5e3f176f7f825523cfd7fc1ff9701aba",
@@ -967,49 +1010,6 @@
       },
       "MangaSushi": {
         "status": "pass"
-      },
-      "MangaTaro": {
-        "status": "pass"
-      },
-      "ManhwaNex": {
-        "status": "fail"
-      },
-      "Marumaru": {
-        "status": "fail"
-      },
-      "QiScans": {
-        "status": "cloudflared"
-      },
-      "VortexScans": {
-        "status": "fail"
-      },
-      "VyManga": {
-        "status": "error"
-      }
-    }
-  },
-  {
-    "checkedAt": "2026-12-19T00:01:52.545Z",
-    "runUrl": "https://github.com/LucifersCircle/mana-extensions/actions/runs/50414172073",
-    "sha": "a5b00f199c26d0a12f17833c4d40f13cb265b956",
-    "sources": {
-      "GenzToons": {
-        "status": "fail"
-      },
-      "GourmetScans": {
-        "status": "cloudflared"
-      },
-      "Hijala": {
-        "status": "fail"
-      },
-      "Kagane": {
-        "status": "fail"
-      },
-      "MangaStash": {
-        "status": "fail"
-      },
-      "MangaSushi": {
-        "status": "fail"
       },
       "MangaTaro": {
         "status": "pass"
