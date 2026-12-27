@@ -10,7 +10,7 @@ Add `https://mana.pirate.vodka` as a repository in Mana, then install the extens
 
 | Extension                                | Website                                              | Language |
 | ---------------------------------------- | ---------------------------------------------------- | -------- |
-| [GenzToons](src/sources/GenzToons)       | [genztoons.org](https://genztoons.org)               | English  |
+| [GenzToons](src/sources/GenzToons)       | [genztoons.net](https://genztoons.net)               | English  |
 | [GourmetScans](src/sources/GourmetScans) | [gourmetsupremacy.com](https://gourmetsupremacy.com) | English  |
 | [MangaStash](src/sources/MangaStash)     | [mangastash.org](https://mangastash.org)             | English  |
 | [MangaSushi](src/sources/MangaSushi)     | [mangasushi.org](https://mangasushi.org)             | English  |
