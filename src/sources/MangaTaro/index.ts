@@ -4,6 +4,7 @@
 import {
   Body,
   CatalogRating,
+  HttpStatusError,
   SearchListSection,
   SearchMenuPicker,
   SearchMultiPickerSheet,
@@ -61,7 +62,7 @@ export class Target
   readonly info: SourceInfo = {
     id: "MangaTaro",
     name: "MangaTaro",
-    version: "0.0.1-alpha.4",
+    version: "0.0.1-alpha.5",
     description: "Extension that pulls content from mangataro.org.",
     thumbnail: "MangaTaro.png",
     website: DOMAIN,
@@ -204,11 +205,19 @@ export class Target
   }
 
   async getChapterData(_contentId: string, chapterId: string): Promise<ChapterData> {
-    const response = await client.get(`${DOMAIN}/auth/chapter-content`, {
-      params: { chapter_id: chapterId },
-    });
+    try {
+      const response = await client.get(`${DOMAIN}/auth/chapter-content`, {
+        params: { chapter_id: chapterId },
+      });
 
-    return { pages: parseChapterPages(await response.json<ChapterContentResponse>()) };
+      return { pages: parseChapterPages(await response.json<ChapterContentResponse>()) };
+    } catch (error) {
+      // The chapter list still has chapters that the website removed
+      if (error instanceof HttpStatusError && error.response.status === 404) {
+        throw new Error("Chapter not available, MangaTaro lists it but no longer has its pages");
+      }
+      throw error;
+    }
   }
 
   async handleURL(url: string): Promise<DeepLinkContext | null> {
