@@ -63,7 +63,7 @@ export class Target
   readonly info: SourceInfo = {
     id: "VortexScans",
     name: "VortexScans",
-    version: "0.0.1-alpha.19",
+    version: "0.0.1-alpha.20",
     description: "Extension that pulls content from vortexscans.org.",
     thumbnail: "VortexScans.png",
     website: DOMAIN,
@@ -211,16 +211,11 @@ export class Target
     return chapters.map((chapter, index) => ({ ...chapter, index }));
   }
 
-  async getChapterData(
-    contentId: string,
-    chapterId: string,
-    chapter?: Chapter,
-  ): Promise<ChapterData> {
-    // The API only returns the pages of a chapter to users who are logged in
-    const { webUrl } =
-      chapter ??
-      (await this.getChapters(contentId)).find((item) => item.chapterId === chapterId) ??
-      {};
+  async getChapterData(contentId: string, chapterId: string): Promise<ChapterData> {
+    // The API only returns the pages of a chapter to users who are logged in, and the website
+    // needs the slug of the chapter instead of its ID
+    const chapters = await this.getChapters(contentId);
+    const webUrl = chapters.find((chapter) => chapter.chapterId === chapterId)?.webUrl;
     if (!webUrl) throw new Error(`No chapter found with the ID ${chapterId}`);
 
     const response = await client.get(webUrl);
