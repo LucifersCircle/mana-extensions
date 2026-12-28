@@ -15,7 +15,6 @@ Add `https://mana.pirate.vodka` as a repository in Mana, then install the extens
 | [MangaStash](src/sources/MangaStash)     | [mangastash.org](https://mangastash.org)             | English  |
 | [MangaSushi](src/sources/MangaSushi)     | [mangasushi.org](https://mangasushi.org)             | English  |
 | [MangaTaro](src/sources/MangaTaro)       | [mangataro.org](https://mangataro.org)               | English  |
-| [Marumaru](src/sources/Marumaru)         | [marumaru123.com](https://marumaru123.com)           | Korean   |
 | [QiScans](src/sources/QiScans)           | [qimanhwa.com](https://qimanhwa.com)                 | English  |
 | [VortexScans](src/sources/VortexScans)   | [vortexscans.org](https://vortexscans.org)           | English  |
 | [VyManga](src/sources/VyManga)           | [mangavyvy.net](https://mangavyvy.net)               | English  |
