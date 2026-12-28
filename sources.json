@@ -35,7 +35,7 @@
       "path": "GenzToons",
       "environment": "source",
       "intents": 106961928,
-      "hash": "0556e5cc0556e5cc0556e5cc0556e5cc0556e5cc0556e5cc0556e5cc0556e5cc"
+      "hash": "3b7331363b7331363b7331363b7331363b7331363b7331363b7331363b733136"
     },
     {
       "id": "GourmetScans",
@@ -65,7 +65,7 @@
       "path": "GourmetScans",
       "environment": "source",
       "intents": 106961928,
-      "hash": "612efc81612efc81612efc81612efc81612efc81612efc81612efc81612efc81"
+      "hash": "2064e7b32064e7b32064e7b32064e7b32064e7b32064e7b32064e7b32064e7b3"
     },
     {
       "id": "MangaStash",
@@ -92,7 +92,7 @@
       "path": "MangaStash",
       "environment": "source",
       "intents": 106961928,
-      "hash": "638ffe8a638ffe8a638ffe8a638ffe8a638ffe8a638ffe8a638ffe8a638ffe8a"
+      "hash": "5ba5ed225ba5ed225ba5ed225ba5ed225ba5ed225ba5ed225ba5ed225ba5ed22"
     },
     {
       "id": "MangaSushi",
@@ -117,7 +117,7 @@
       "path": "MangaSushi",
       "environment": "source",
       "intents": 106961928,
-      "hash": "3768115937681159376811593768115937681159376811593768115937681159"
+      "hash": "783228d2783228d2783228d2783228d2783228d2783228d2783228d2783228d2"
     },
     {
       "id": "MangaTaro",
@@ -148,32 +148,7 @@
       "path": "MangaTaro",
       "environment": "source",
       "intents": 106961928,
-      "hash": "23c9a5c123c9a5c123c9a5c123c9a5c123c9a5c123c9a5c123c9a5c123c9a5c1"
-    },
-    {
-      "id": "Marumaru",
-      "name": "Marumaru",
-      "version": "0.0.1-alpha.11",
-      "description": "Extension that pulls content from marumaru123.com.",
-      "thumbnail": "Marumaru.png",
-      "website": "https://marumaru123.com",
-      "rating": 1,
-      "supportedLanguages": [
-        "ko_KR"
-      ],
-      "badges": [
-        "Manga"
-      ],
-      "developers": [
-        {
-          "name": "Lucifers Circle",
-          "github": "https://github.com/LucifersCircle"
-        }
-      ],
-      "path": "Marumaru",
-      "environment": "source",
-      "intents": 106955784,
-      "hash": "4c294e254c294e254c294e254c294e254c294e254c294e254c294e254c294e25"
+      "hash": "1d006eaf1d006eaf1d006eaf1d006eaf1d006eaf1d006eaf1d006eaf1d006eaf"
     },
     {
       "id": "QiScans",
@@ -204,7 +179,7 @@
       "path": "QiScans",
       "environment": "source",
       "intents": 106961928,
-      "hash": "22a179c322a179c322a179c322a179c322a179c322a179c322a179c322a179c3"
+      "hash": "636b8e19636b8e19636b8e19636b8e19636b8e19636b8e19636b8e19636b8e19"
     },
     {
       "id": "VortexScans",
@@ -231,7 +206,7 @@
       "path": "VortexScans",
       "environment": "source",
       "intents": 106961928,
-      "hash": "302a93d4302a93d4302a93d4302a93d4302a93d4302a93d4302a93d4302a93d4"
+      "hash": "109f82ec109f82ec109f82ec109f82ec109f82ec109f82ec109f82ec109f82ec"
     },
     {
       "id": "VyManga",
@@ -266,7 +241,7 @@
       "path": "VyManga",
       "environment": "source",
       "intents": 106961928,
-      "hash": "74cf9bf474cf9bf474cf9bf474cf9bf474cf9bf474cf9bf474cf9bf474cf9bf4"
+      "hash": "4a664d444a664d444a664d444a664d444a664d444a664d444a664d444a664d44"
     }
   ]
 }
